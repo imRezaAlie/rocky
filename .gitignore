@@ -11,7 +11,6 @@ data.json
 
 # Generated build files
 /main.js
-/embedded-assets.generated.ts
 
 # Release archives
 /rocky-assistant-*.zip

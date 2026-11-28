@@ -1,0 +1,87 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - '[0-9]*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+
+jobs:
+  release:
+    name: Build, Test, Attest and Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.1'
+          package-manager-cache: false
+
+      - name: Validate release version
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const manifest = require('./manifest.json');
+          const pkg = require('./package.json');
+          const lock = require('./package-lock.json');
+          const versions = require('./versions.json');
+          const tag = process.env.GITHUB_REF_NAME;
+
+          assert.match(tag, /^\d+\.\d+\.\d+$/);
+          assert.equal(manifest.version, tag);
+          assert.equal(pkg.version, tag);
+          assert.equal(lock.version, tag);
+          assert.equal(versions[tag], manifest.minAppVersion);
+
+          console.log(`Release version validated: ${tag}`);
+          NODE
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build production plugin
+        run: npm run build
+
+      - name: Validate release assets
+        run: |
+          test -s main.js
+          test -s manifest.json
+          test -s styles.css
+
+          git diff --exit-code -- embedded-assets.generated.ts
+
+          sha256sum main.js manifest.json styles.css
+
+      - name: Generate artifact attestations
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            main.js manifest.json styles.css \
+            --verify-tag \
+            --title "Rocky Assistant v${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --latest

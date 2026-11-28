@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.3
+
+### Fixed
+- Replaced direct CSS style assignments with Obsidian API helpers.
+- Migrated DOM creation to the native createEl API.
+- Replaced HTML settings headings with Setting.setHeading().
+- Removed unnecessary TypeScript assertions.
+- Documented intentional audio cleanup exception handling.
+- Included generated asset type definitions for static analysis.
+
+### Improved
+- Implemented the Declarative Settings API.
+- Added settings search support for Obsidian 1.13.0 and later.
+- Retained legacy settings rendering for older versions.
+- Removed deprecated dynamic tooltip usage.
+- Preserved English and Persian localization and RTL support.
+
+### Security and Distribution
+- Added an automated GitHub Actions release workflow.
+- Configured artifact provenance attestations.
+- Added automated release version validation.
+- Retained reproducible builds and embedded offline assets.
+
+### Testing
+- All 21 automated tests passed during development.
+- TypeScript compilation and production build succeeded.
+- Final runtime and release workflow verification remain pending.
+
+
 ## 1.1.2
 
 ### Fixed

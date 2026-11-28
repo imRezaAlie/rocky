@@ -37,14 +37,23 @@ export default class RockyAssistant extends Plugin {
   }
   private async mount():Promise<void>{
     if(this.root||this.disposed)return;
-    const root=document.createElement('div');root.className='rocky-assistant';root.setAttribute('data-rocky-assistant','');
-    const dog=document.createElement('button');dog.type='button';dog.className='rocky-dog';dog.setAttribute('aria-haspopup','menu');
-    const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;canvas.setAttribute('aria-hidden','true');dog.append(canvas);
-    const bubble=document.createElement('div');bubble.className='rocky-bubble';bubble.hidden=true;
-    const close=document.createElement('button');close.type='button';close.className='rocky-bubble-close';close.textContent='×';
-    const text=document.createElement('div');text.className='rocky-bubble-text';text.dir='auto';bubble.append(text,close);
-    const live=document.createElement('div');live.className='rocky-sr-only';live.setAttribute('role','status');live.setAttribute('aria-live','polite');
-    root.append(dog,bubble,live);document.body.append(root);Object.assign(this,{root,dog,bubble,text,live,closeButton:close});
+    const root=document.body.createEl('div',{cls:'rocky-assistant',attr:{'data-rocky-assistant':''}});
+    const dog=root.createEl('button',{cls:'rocky-dog',attr:{type:'button','aria-haspopup':'menu'}});
+    const canvas=dog.createEl('canvas',{attr:{'aria-hidden':'true'}});
+    canvas.width=96;
+    canvas.height=96;
+
+    const bubble=root.createEl('div',{cls:'rocky-bubble'});
+    bubble.hidden=true;
+
+    const text=bubble.createEl('div',{cls:'rocky-bubble-text'});
+    text.dir='auto';
+
+    const close=bubble.createEl('button',{cls:'rocky-bubble-close',text:'×',attr:{type:'button'}});
+
+    const live=root.createEl('div',{cls:'rocky-sr-only',attr:{role:'status','aria-live':'polite'}});
+
+    Object.assign(this,{root,dog,bubble,text,live,closeButton:close});
     this.registerDomEvent(close,'click',e=>{e.stopPropagation();this.hideBubble();});
     this.registerDomEvent(dog,'click',e=>{if(e.detail!==0&&Date.now()<this.ignoreClickUntil)return;this.openMenu(e.clientX,e.clientY,e.detail===0);});
     this.registerDomEvent(dog,'contextmenu',e=>{e.preventDefault();this.openMenu(e.clientX,e.clientY);});
@@ -104,7 +113,8 @@ export default class RockyAssistant extends Plugin {
   private manual(s:RockyState,text?:string):void{
     if(!this.animation)return;this.clearAnswer();this.ensureVisible();
     const defaults:Partial<Record<RockyState,MessageKey>>={greeting:'greeting',thinking:'thinking',happy:'created',celebrating:'completed',reminder:'reminder',error:'error',goodbye:'goodbye'};
-    this.react(s,text??(defaults[s]?this.message(defaults[s]!):undefined),true);
+    const defaultMessage=defaults[s];
+    this.react(s,text??(defaultMessage?this.message(defaultMessage):undefined),true);
   }
   private toggle():void{if(!this.root)return;if(!this.settings.enabled||this.temporaryHidden||this.currentState==='goodbye')this.manual('greeting');else this.manual('goodbye');}
   private finishGoodbye():void{this.temporaryHidden=true;this.syncVisibility();}
@@ -128,10 +138,10 @@ export default class RockyAssistant extends Plugin {
     const chars=Array.from(full);let i=0;const reduce=this.settings.reducedMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Reserve final height during typewriter animation, preventing excessive repositioning.
     this.text.textContent=full;this.positionBubble();
-    if(this.settings.typing&&!reduce){this.text.style.minHeight=`${this.text.offsetHeight}px`;this.text.textContent='';const tick=()=>{if(!this.text||this.disposed)return;this.text.textContent=chars.slice(0,++i).join('');if(i<chars.length)this.typeTimer=window.setTimeout(tick,24);else this.typeTimer=undefined;};tick();}
+    if(this.settings.typing&&!reduce){this.text.setCssStyles({minHeight:`${this.text.offsetHeight}px`});this.text.textContent='';const tick=()=>{if(!this.text||this.disposed)return;this.text.textContent=chars.slice(0,++i).join('');if(i<chars.length)this.typeTimer=window.setTimeout(tick,24);else this.typeTimer=undefined;};tick();}
     const typingTime=this.settings.typing&&!reduce?chars.length*24:0;this.bubbleTimer=window.setTimeout(()=>this.hideBubble(),Math.max(ms,typingTime+2800));
   }
-  private hideBubble():void{if(this.typeTimer!==undefined)window.clearTimeout(this.typeTimer);if(this.bubbleTimer!==undefined)window.clearTimeout(this.bubbleTimer);this.typeTimer=this.bubbleTimer=undefined;if(this.bubble)this.bubble.hidden=true;if(this.text){this.text.textContent='';this.text.style.minHeight='';}if(this.live)this.live.textContent='';}
+  private hideBubble():void{if(this.typeTimer!==undefined)window.clearTimeout(this.typeTimer);if(this.bubbleTimer!==undefined)window.clearTimeout(this.bubbleTimer);this.typeTimer=this.bubbleTimer=undefined;if(this.bubble)this.bubble.hidden=true;if(this.text){this.text.textContent='';this.text.setCssStyles({minHeight:''});}if(this.live)this.live.textContent='';}
   async previewSound():Promise<void>{if(!this.sounds)return;const ok=await this.sounds.play('bark',true);if(!ok&&!this.disposed)new Notice(this.tr('soundError'));}
   private assetError(_e:unknown):void{if(this.assetWarned||this.disposed)return;this.assetWarned=true;new Notice(this.tr('assetError'));this.reportError(_e);}
   reportError(_e:unknown):void{if(!this.disposed){if(this.settings.enabled&&!this.temporaryHidden)this.react('error',this.message('error'));}}

@@ -6,7 +6,7 @@ Rocky Assistant is an animated, offline-first companion for [Obsidian](https://o
 
 Rather than adding another chatbot to your vault, Rocky brings a small, expressive character into your everyday note-taking experience.
 
-![Version](https://img.shields.io/badge/version-1.1.2-blue)
+![Version](https://img.shields.io/badge/version-1.1.3-blue)
 ![Obsidian](https://img.shields.io/badge/Obsidian-1.5.0%2B-7C3AED)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Persian-2D8659)
@@ -16,7 +16,7 @@ Rather than adding another chatbot to your vault, Rocky brings a small, expressi
   <img src="animation-preview.gif" alt="Preview of Rocky's animated pixel-art expressions and activities" width="280" />
 </p>
 
-> **Project status:** v1.1.2 — pending Community Plugins approval. All 21 automated tests pass. Runtime validation is pending.
+> **Project status:** v1.1.3 — pending Community Plugins approval. All 21 automated tests passed during development. Final review and release verification are pending.
 
 ## Features
 

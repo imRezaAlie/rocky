@@ -30,7 +30,7 @@ export class SoundController {
       source.start();this.lastPlayed=Date.now();return true;
     }catch{return false;}
   }
-  private stopSource():void{const s=this.source,g=this.gain;this.source=null;this.gain=null;if(s){try{s.stop();}catch{}s.disconnect();}g?.disconnect();}
+  private stopSource():void{const s=this.source,g=this.gain;this.source=null;this.gain=null;if(s){try{s.stop();}catch{/* The audio source may already be stopped. Continue cleanup. */}s.disconnect();}g?.disconnect();}
   refresh():void{if(!this.settings().sound||!this.settings().enabled||document.hidden)this.stop();else if(this.gain&&this.ctx)this.gain.gain.setTargetAtTime(this.settings().volume/100,this.ctx.currentTime,.025);}
   stop():void{this.generation++;this.stopSource();}
   dispose():void{this.disposed=true;this.stop();this.buffers.clear();if(this.ctx)void this.ctx.close().catch(()=>{});this.ctx=null;}

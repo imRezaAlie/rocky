@@ -3,6 +3,7 @@
  */
 interface HTMLElement {
     empty():void;
+    setCssStyles(styles:Partial<CSSStyleDeclaration>):void;
     createEl<K extends keyof HTMLElementTagNameMap>(tag:K, options?:{text?:string;cls?:string;attr?:Record<string,string>}):HTMLElementTagNameMap[K];
 }
 declare module 'obsidian' {
@@ -31,12 +32,17 @@ declare module 'obsidian' {
     registerDomEvent<K extends keyof DocumentEventMap>(el:Document,type:K,cb:(e:DocumentEventMap[K])=>void,options?:boolean|AddEventListenerOptions):void;
     registerDomEvent<K extends keyof WindowEventMap>(el:Window,type:K,cb:(e:WindowEventMap[K])=>void,options?:boolean|AddEventListenerOptions):void;
     registerDomEvent<K extends keyof HTMLElementEventMap>(el:HTMLElement,type:K,cb:(e:HTMLElementEventMap[K])=>void,options?:boolean|AddEventListenerOptions):void;}
-  export class PluginSettingTab{containerEl:HTMLElement;constructor(app:App,plugin:Plugin);display():void;}
+  export interface SettingDefinitionItem {
+    name:string;
+    desc?:string;
+    render:(setting:Setting)=>void;
+  }
+  export class PluginSettingTab{containerEl:HTMLElement;constructor(app:App,plugin:Plugin);display():void;update():void;getSettingDefinitions():SettingDefinitionItem[];}
   class ToggleComponent{setValue(v:boolean):this;onChange(cb:(v:boolean)=>unknown):this;}
   class SliderComponent{setLimits(min:number,max:number,step:number):this;setValue(v:number):this;setDynamicTooltip():this;onChange(cb:(v:number)=>unknown):this;}
   class DropdownComponent{addOption(v:string,label:string):this;setValue(v:string):this;onChange(cb:(v:string)=>unknown):this;}
   class ButtonComponent{setButtonText(v:string):this;onClick(cb:()=>unknown):this;}
-  export class Setting{constructor(el:HTMLElement);setName(name:string):this;setDesc(desc:string):this;addToggle(cb:(c:ToggleComponent)=>unknown):this;addSlider(cb:(c:SliderComponent)=>unknown):this;addDropdown(cb:(c:DropdownComponent)=>unknown):this;addButton(cb:(c:ButtonComponent)=>unknown):this;}
+  export class Setting{settingEl:HTMLElement;controlEl:HTMLElement;constructor(el:HTMLElement);setHeading():this;setName(name:string):this;setDesc(desc:string):this;addToggle(cb:(c:ToggleComponent)=>unknown):this;addSlider(cb:(c:SliderComponent)=>unknown):this;addDropdown(cb:(c:DropdownComponent)=>unknown):this;addButton(cb:(c:ButtonComponent)=>unknown):this;}
   class MenuItem{setTitle(t:string):this;setIcon(i:string):this;onClick(cb:()=>unknown):this;}
   export class Menu{addItem(cb:(i:MenuItem)=>unknown):this;addSeparator():this;showAtPosition(p:{x:number;y:number}):this;hide():this;}
   export class Modal{constructor(app:App);contentEl:HTMLElement;open():void;close():void;}

@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from 'obsidian';
 import type RockyAssistant from './main';
 import { type Language, type UIKey, normalizeLanguage, languages, locale } from './i18n';
 export interface RockySettings {
@@ -17,18 +17,158 @@ export function normalizeSettings(raw:unknown):RockySettings {
   if(r.position && Number.isFinite(r.position.x)&&Number.isFinite(r.position.y)) d.position={x:clamp(r.position.x,0,1,1),y:clamp(r.position.y,0,1,1)};
   return d;
 }
+type RockySettingRow = {
+  name: string;
+  desc?: string;
+  render: (setting: Setting) => void;
+};
+
 export class RockySettingTab extends PluginSettingTab {
-  constructor(app:App,private rocky:RockyAssistant){super(app,rocky);}
-  display():void {
-    const {containerEl:c}=this; c.empty();const pack=locale(this.rocky.settings.language);const t=(k:UIKey)=>pack.ui[k];c.dir=pack.dir;c.lang=this.rocky.settings.language;
-    c.createEl('h2',{text:'Rocky Assistant'});c.createEl('p',{text:t('intro')});
-    const change=async<K extends keyof RockySettings>(k:K,v:RockySettings[K])=>{this.rocky.settings[k]=v; await this.rocky.applySettings();};
-    const toggle=(k:'enabled'|'sound'|'typing'|'bubbles'|'autoReact'|'reducedMotion',desc?:UIKey)=>{const s=new Setting(c).setName(t(k));if(desc)s.setDesc(t(desc));s.addToggle(x=>x.setValue(this.rocky.settings[k]).onChange(v=>change(k,v)));};
-    const slider=(k:'size'|'speed'|'frequency'|'idleMinutes'|'reminderMinutes'|'volume',min:number,max:number,step:number,desc?:UIKey)=>{const s=new Setting(c).setName(t(k));if(desc)s.setDesc(t(desc));s.addSlider(x=>x.setLimits(min,max,step).setValue(this.rocky.settings[k]).setDynamicTooltip().onChange(v=>change(k,v)));};
-    new Setting(c).setName(t('language')).setDesc(t('languageHint')).addDropdown(x=>{for(const l of languages())x.addOption(l.id,l.name);x.setValue(this.rocky.settings.language).onChange(async v=>{await change('language',normalizeLanguage(v));this.display();});});
-    toggle('enabled');toggle('autoReact');slider('size',72,240,12);slider('speed',.5,2,.25);slider('frequency',0,100,10,'frequencyHint');slider('idleMinutes',1,60,1);slider('reminderMinutes',0,120,5,'reminderHint');
-    toggle('sound','soundHint');slider('volume',0,100,5);new Setting(c).setName(t('preview')).addButton(x=>x.setButtonText(t('play')).onClick(()=>this.rocky.previewSound()));
-    toggle('bubbles');toggle('typing');toggle('reducedMotion');new Setting(c).setName(t('resetPosition')).addButton(x=>x.setButtonText(t('bottomRight')).onClick(()=>change('position',null)));
+  constructor(app: App, private rocky: RockyAssistant) {
+    super(app, rocky);
   }
-  hide():void{this.containerEl.removeAttribute('dir');this.containerEl.removeAttribute('lang');}
+
+  private async change<K extends keyof RockySettings>(
+    key: K,
+    value: RockySettings[K]
+  ): Promise<void> {
+    this.rocky.settings[key] = value;
+    await this.rocky.applySettings();
+  }
+
+  private rows(modern: boolean): RockySettingRow[] {
+    const language = this.rocky.settings.language;
+    const pack = locale(language);
+    const t = (key: UIKey) => pack.ui[key];
+
+    const row = (
+      name: string,
+      render: (setting: Setting) => void,
+      desc?: string
+    ): RockySettingRow => ({
+      name,
+      desc,
+      render: setting => {
+        setting.settingEl.dir = pack.dir;
+        setting.settingEl.lang = language;
+        render(setting);
+      }
+    });
+
+    const toggle = (
+      key: 'enabled' | 'sound' | 'typing' | 'bubbles' |
+           'autoReact' | 'reducedMotion',
+      desc?: UIKey
+    ) => row(t(key), setting => {
+      setting.addToggle(control => control
+        .setValue(this.rocky.settings[key])
+        .onChange(value => this.change(key, value)));
+    }, desc ? t(desc) : undefined);
+
+    const slider = (
+      key: 'size' | 'speed' | 'frequency' |
+           'idleMinutes' | 'reminderMinutes' | 'volume',
+      min: number,
+      max: number,
+      step: number,
+      desc?: UIKey
+    ) => row(t(key), setting => {
+      setting.addSlider(control => {
+        control.setLimits(min, max, step)
+          .setValue(this.rocky.settings[key]);
+
+        const valueEl = modern
+          ? null
+          : setting.controlEl.createEl('span', {
+              cls: 'rocky-slider-value',
+              text: String(this.rocky.settings[key])
+            });
+
+        control.onChange(async value => {
+          if (valueEl) valueEl.textContent = String(value);
+          await this.change(key, value);
+        });
+      });
+    }, desc ? t(desc) : undefined);
+
+    return [
+      row('Rocky Assistant', setting => {
+        setting.setHeading();
+      }, t('intro')),
+
+      row(t('language'), setting => {
+        setting.addDropdown(control => {
+          for (const item of languages()) {
+            control.addOption(item.id, item.name);
+          }
+
+          control.setValue(this.rocky.settings.language)
+            .onChange(async value => {
+              await this.change('language', normalizeLanguage(value));
+
+              if (modern) this.update();
+              else this.renderLegacy();
+            });
+        });
+      }, t('languageHint')),
+
+      toggle('enabled'),
+      toggle('autoReact'),
+      slider('size', 72, 240, 12),
+      slider('speed', 0.5, 2, 0.25),
+      slider('frequency', 0, 100, 10, 'frequencyHint'),
+      slider('idleMinutes', 1, 60, 1),
+      slider('reminderMinutes', 0, 120, 5, 'reminderHint'),
+      toggle('sound', 'soundHint'),
+      slider('volume', 0, 100, 5),
+
+      row(t('preview'), setting => {
+        setting.addButton(control => control
+          .setButtonText(t('play'))
+          .onClick(() => this.rocky.previewSound()));
+      }),
+
+      toggle('bubbles'),
+      toggle('typing'),
+      toggle('reducedMotion'),
+
+      row(t('resetPosition'), setting => {
+        setting.addButton(control => control
+          .setButtonText(t('bottomRight'))
+          .onClick(() => this.change('position', null)));
+      })
+    ];
+  }
+
+  // Obsidian 1.13.0+: searchable declarative settings.
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return this.rows(true);
+  }
+
+  // Compatibility fallback for Obsidian versions below 1.13.0.
+  display(): void {
+    this.renderLegacy();
+  }
+
+  private renderLegacy(): void {
+    const container = this.containerEl;
+    const language = this.rocky.settings.language;
+
+    container.empty();
+    container.dir = locale(language).dir;
+    container.lang = language;
+
+    for (const row of this.rows(false)) {
+      const setting = new Setting(container).setName(row.name);
+
+      if (row.desc) setting.setDesc(row.desc);
+
+      row.render(setting);
+    }
+  }
+
+  hide(): void {
+    this.containerEl.removeAttribute('dir');
+    this.containerEl.removeAttribute('lang');
+  }
 }
