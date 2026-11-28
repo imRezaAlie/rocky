@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".offline-build",
+    "types": [],
+    "noEmitOnError": true
+  },
+  "include": [
+    "*.ts",
+    "scripts/obsidian-offline.d.ts"
+  ],
+  "exclude": [
+    "tests",
+    "node_modules"
+  ]
+}

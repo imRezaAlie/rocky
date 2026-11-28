@@ -1,9 +1,9 @@
 {
   "id": "rocky-assistant",
   "name": "Rocky Assistant",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "minAppVersion": "1.5.0",
-  "description": "An offline, animated pixel-art dog that reacts to your Obsidian workspace.",
+  "description": "A nostalgic, animated pixel-art dog companion with reactive animations, dog sounds, multilingual support, and offline functionality.",
   "author": "Rocky Assistant contributors",
   "isDesktopOnly": false
 }

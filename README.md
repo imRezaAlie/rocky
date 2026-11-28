@@ -6,7 +6,7 @@ Rocky Assistant is an animated, offline-first companion for [Obsidian](https://o
 
 Rather than adding another chatbot to your vault, Rocky brings a small, expressive character into your everyday note-taking experience.
 
-![Version](https://img.shields.io/badge/version-1.1.1-blue)
+![Version](https://img.shields.io/badge/version-1.1.2-blue)
 ![Obsidian](https://img.shields.io/badge/Obsidian-1.5.0%2B-7C3AED)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Persian-2D8659)
@@ -16,7 +16,7 @@ Rather than adding another chatbot to your vault, Rocky brings a small, expressi
   <img src="animation-preview.gif" alt="Preview of Rocky's animated pixel-art expressions and activities" width="280" />
 </p>
 
-> **Project status:** Early release (v1.1.1). Automated tests pass, but end-to-end testing in the Obsidian desktop and mobile apps is still pending. The minimum application version in the manifest is a compatibility target, not a verified support guarantee. Manual installation is currently required.
+> **Project status:** v1.1.2 — pending Community Plugins approval. All 21 automated tests pass. Runtime validation is pending.
 
 ## Features
 
@@ -55,37 +55,26 @@ All 14 animations can also be triggered manually. A priority-based finite state 
 
 ## Installation
 
-### Manual installation (no Node.js required)
+Rocky Assistant is intended to be distributed through the
+Obsidian Community Plugins directory.
 
-1. Download the **`Rocky-Assistant-v1.1.1-install.zip`** installation package from the project's release assets, if available. If no release package has been published, obtain the distribution files from the maintainer or build them using the instructions below.
-2. Extract the archive. It contains a folder named `rocky-assistant`.
-3. Copy that folder into your vault's `.obsidian/plugins/` directory. Create the `plugins` directory if necessary. If you use a custom Obsidian configuration folder, use that folder instead.
-4. Restart Obsidian and open **Settings → Community plugins**.
-5. If necessary, turn off Restricted mode after reviewing the plugin. Enable **Rocky Assistant** in the installed plugins list.
+> [!NOTE]
+> Rocky Assistant is currently pending Community Plugins approval.
 
-The final directory layout should look like this:
+Once approved:
 
-```text
-YourVault/
-└── .obsidian/
-    └── plugins/
-        └── rocky-assistant/
-            ├── main.js
-            ├── manifest.json
-            ├── styles.css
-            └── assets/
-                ├── animations/
-                │   ├── sprites.json
-                │   └── ... (14 PNG sprite sheets)
-                └── sounds/
-                    └── ... (7 WAV files)
-```
+1. Open Obsidian.
+2. Go to **Settings → Community plugins**.
+3. Click **Browse**.
+4. Search for **Rocky Assistant**.
+5. Click **Install**.
+6. Click **Enable**.
 
-> Keep the entire `assets/` directory. Copying only the three standard Obsidian plugin files will leave Rocky without his animation and audio assets. Do not create an extra nested `rocky-assistant` directory.
+Future updates will be available directly through the
+Community Plugins manager.
 
-### Updating an existing installation
-
-Disable Rocky Assistant, replace the existing plugin files and `assets/` directory with the new version, and enable it again. Preserve your existing `data.json` file to retain your preferences. To uninstall, disable the plugin and remove its directory from your vault's plugin folder.
+All animation and audio assets are bundled with the plugin.
+No additional downloads or configuration are required.
 
 ## Getting started
 
@@ -129,7 +118,7 @@ Reminders are general prompts to review tasks or take a break. They do not parse
 
 Change the language in **Settings → Rocky Assistant → Language**. Menus and messages update immediately; reload the plugin to refresh localized Command Palette labels.
 
-If you are upgrading from an older version that saved Persian as your preference, v1.1.1 preserves that choice. To switch quickly, use one of these commands, available under stable bilingual names in either interface language:
+If you are upgrading from an older version that saved Persian as your preference, v1.1.2 preserves that choice. To switch quickly, use one of these commands, available under stable bilingual names in either interface language:
 
 ```text
 Rocky Assistant: Switch language to English / تغییر زبان به انگلیسی
@@ -170,7 +159,7 @@ Enable **Dog sounds** in the plugin settings and use **Preview bark** to test pl
 
 The clips are synthesized canine-style effects, not recordings of a real dog or audio extracted from Microsoft Office. They play locally, with a cooldown to avoid repeated or overlapping sounds. The first automatic playback may be blocked until user interaction by the app's audio policy.
 
-To customize the sound pack, replace the matching WAV files in `assets/sounds/` with recordings you have permission to use, then reload the plugin.
+To customize the sound pack, replace the matching WAV files in `assets/sounds/` with recordings you have permission to use, then rebuild the plugin.
 
 ## Build from source
 
@@ -186,7 +175,7 @@ npm install
 npm run build
 ```
 
-The build runs TypeScript validation and bundles the plugin with esbuild. Deploy `main.js`, `manifest.json`, `styles.css`, and the complete `assets/` directory to `.obsidian/plugins/rocky-assistant/` in your test vault.
+The build automatically embeds all animation and audio assets, validates TypeScript, and produces the production bundle using esbuild.
 
 For watch-mode development:
 
@@ -277,7 +266,7 @@ The animation engine uses a small canvas, low frame rates, lazy asset loading, a
 
 ## Testing and known limitations
 
-The v1.1.1 release passed **21 automated tests** covering state transitions, task detection, language switching, settings migration, sprite and audio metadata, playback timing, and resource cleanup. See [TEST-REPORT.md](TEST-REPORT.md) for the verification scope.
+During preparation of v1.1.2, the project passed **21 automated tests** covering state transitions, task detection, language switching, settings migration, sprite and audio metadata, playback timing, and resource cleanup. See [TEST-REPORT.md](TEST-REPORT.md) for the verification scope.
 
 Before using the plugin in a primary vault or publishing a production release, verify it in an Obsidian test vault. Recommended checks include greeting and idle behavior, note and search reactions, task celebrations, drag and position persistence, language switching and RTL text, sound playback, sleep/wake behavior, and clean unloading.
 
@@ -315,7 +304,7 @@ Rocky Assistant is an independent project inspired by classic desktop assistants
 
 Microsoft, Microsoft Office, and their respective character names and branding belong to their respective rights holders. Obsidian is a product of its respective rights holder. The bundled substitute pixel artwork and synthesized audio are not official Microsoft assets.
 
-A project license has not yet been specified. The maintainer should add a `LICENSE` file and clarify the terms for code and assets before public distribution or reuse. Only add replacement artwork or recordings for which you have appropriate rights.
+Rocky Assistant is released under the [MIT License](LICENSE). Copyright (c) 2026 imRezaAlie. Third-party intellectual property remains the property of its respective owners.
 
 ### Developer resources
 

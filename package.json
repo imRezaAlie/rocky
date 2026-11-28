@@ -1,0 +1,22 @@
+{
+  "name": "rocky-assistant",
+  "version": "1.1.2",
+  "private": true,
+  "description": "Offline animated assistant for Obsidian",
+  "scripts": {
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "build:offline": "tsc -p tsconfig.offline.json && node scripts/bundle-offline.cjs",
+    "test": "npm run build:offline && node --test tests/*.test.cjs",
+    "prebuild": "node scripts/embed-assets.cjs",
+    "predev": "node scripts/embed-assets.cjs",
+    "prebuild:offline": "node scripts/embed-assets.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.5.7",
+    "typescript": "^5.8.3"
+  },
+  "license": "MIT"
+}

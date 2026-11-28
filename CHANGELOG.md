@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.2
+
+### Fixed
+- Corrected the plugin manifest description.
+- Removed CSS compatibility warnings targeted by the review.
+- Fixed asset packaging for Community Plugins distribution.
+
+### Improved
+- Embedded all 14 animation sprite sheets and 7 sound effects.
+- Removed runtime dependency on external asset files.
+- Automated asset generation during builds.
+- Restored the complete TypeScript source code.
+- Improved repository structure and documentation.
+
+### Added
+- MIT License.
+- Version compatibility metadata.
+
+### Testing
+- All 21 automated tests passed.
+- Production build completed successfully.
+- Runtime validation remains pending.
+
+
 ## 1.1.1
 - English is the default and fallback language; English appears first in the selector.
 - Stable bilingual commands switch to English or Persian without editing data.json. Explicit language choices and other settings are preserved.

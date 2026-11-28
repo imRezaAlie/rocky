@@ -1,0 +1,21 @@
+node_modules/
+.offline-build/
+data.json
+*.map
+
+# User settings
+/data.json
+
+# Dependencies
+/node_modules/
+
+# Generated build files
+/main.js
+/embedded-assets.generated.ts
+
+# Release archives
+/rocky-assistant-*.zip
+
+# System files
+.DS_Store
+Thumbs.db
