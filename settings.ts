@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from 'obsidian';
+import { App, PluginSettingTab, Setting, requireApiVersion, type SettingDefinitionItem } from 'obsidian';
 import type RockyAssistant from './main';
 import { type Language, type UIKey, normalizeLanguage, languages, locale } from './i18n';
 export interface RockySettings {
@@ -79,7 +79,7 @@ export class RockySettingTab extends PluginSettingTab {
 
         const valueEl = modern
           ? null
-          : setting.controlEl.createEl('span', {
+          : setting.controlEl.createSpan({
               cls: 'rocky-slider-value',
               text: String(this.rocky.settings[key])
             });
@@ -106,8 +106,14 @@ export class RockySettingTab extends PluginSettingTab {
             .onChange(async value => {
               await this.change('language', normalizeLanguage(value));
 
-              if (modern) this.update();
-              else this.renderLegacy();
+              // Check the runtime API version at the call site for legacy hosts.
+              if (modern) {
+                if (requireApiVersion('1.13.0')) {
+                  this.update();
+                  return;
+                }
+              }
+              this.renderLegacy();
             });
         });
       }, t('languageHint')),

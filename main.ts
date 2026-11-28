@@ -37,21 +37,21 @@ export default class RockyAssistant extends Plugin {
   }
   private async mount():Promise<void>{
     if(this.root||this.disposed)return;
-    const root=document.body.createEl('div',{cls:'rocky-assistant',attr:{'data-rocky-assistant':''}});
+    const root=document.body.createDiv({cls:'rocky-assistant',attr:{'data-rocky-assistant':''}});
     const dog=root.createEl('button',{cls:'rocky-dog',attr:{type:'button','aria-haspopup':'menu'}});
     const canvas=dog.createEl('canvas',{attr:{'aria-hidden':'true'}});
     canvas.width=96;
     canvas.height=96;
 
-    const bubble=root.createEl('div',{cls:'rocky-bubble'});
+    const bubble=root.createDiv({cls:'rocky-bubble'});
     bubble.hidden=true;
 
-    const text=bubble.createEl('div',{cls:'rocky-bubble-text'});
+    const text=bubble.createDiv({cls:'rocky-bubble-text'});
     text.dir='auto';
 
     const close=bubble.createEl('button',{cls:'rocky-bubble-close',text:'×',attr:{type:'button'}});
 
-    const live=root.createEl('div',{cls:'rocky-sr-only',attr:{role:'status','aria-live':'polite'}});
+    const live=root.createDiv({cls:'rocky-sr-only',attr:{role:'status','aria-live':'polite'}});
 
     Object.assign(this,{root,dog,bubble,text,live,closeButton:close});
     this.registerDomEvent(close,'click',e=>{e.stopPropagation();this.hideBubble();});

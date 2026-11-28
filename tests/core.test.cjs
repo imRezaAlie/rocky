@@ -1,7 +1,8 @@
 const test=require('node:test');const assert=require('node:assert/strict');const Module=require('node:module');const fs=require('node:fs');const path=require('node:path');
 // Only the API boundaries used here are mocked; this is not an Obsidian emulator.
 class Plugin{};class TFile{constructor(path){this.path=path;this.extension=path.split('.').pop();}}
-const oldLoad=Module._load;Module._load=function(id,...args){if(id==='obsidian')return {Plugin,PluginSettingTab:class{},Modal:class{},TFile,normalizePath:s=>s};return oldLoad.call(this,id,...args);};
+let supportsModernSettings=true;
+const oldLoad=Module._load;Module._load=function(id,...args){if(id==='obsidian')return {Plugin,PluginSettingTab:class{},Modal:class{},TFile,requireApiVersion:version=>{assert.equal(version,'1.13.0');return supportsModernSettings;},normalizePath:s=>s};return oldLoad.call(this,id,...args);};
 const {RockyFSM,STATE_SPEC,STATES}=require('../.offline-build/state-machine.js');
 const {snapshotTasks,completedTasks}=require('../.offline-build/tasks.js');
 const {normalizeSettings}=require('../.offline-build/settings.js');
@@ -73,4 +74,46 @@ test('stable bilingual language commands save only language changes in existing 
  const Rocky=require('../main.js');const plugin=new Rocky();const commands=[];let stored={language:'fa',size:192,sound:true,volume:65};
  plugin.app={workspace:{onLayoutReady(){}}};plugin.loadData=async()=>stored;plugin.saveData=async data=>{stored=data;};plugin.addSettingTab=()=>{};plugin.addRibbonIcon=()=>{};plugin.addCommand=c=>commands.push(c);
  await plugin.onload();assert.equal(plugin.settings.language,'fa');const en=commands.find(c=>c.id==='language-en'),fa=commands.find(c=>c.id==='language-fa');assert.ok(en&&fa);assert.match(en.name,/Switch language to English/);en.callback();await plugin.saveChain;assert.equal(stored.language,'en');assert.equal(stored.size,192);assert.equal(stored.sound,true);assert.equal(stored.volume,65);fa.callback();await plugin.saveChain;assert.equal(stored.language,'fa');assert.equal(stored.size,192);
+});
+
+// The language dropdown must never invoke a new host API on an older host.
+const {RockySettingTab}=require('../.offline-build/settings.js');
+function captureLanguageChange(tab, modern){
+ const rows=modern?tab.getSettingDefinitions():tab.rows(false);
+ const row=rows.find(r=>r.name==='Language');
+ assert.ok(row);let callback;const options=[];
+ const component={addOption(id,name){options.push([id,name]);return this;},setValue(value){assert.equal(value,'en');return this;},onChange(fn){callback=fn;return this;}};
+ const setting={settingEl:{},addDropdown(fn){fn(component);return this;}};
+ row.render(setting);assert.equal(setting.settingEl.dir,'ltr');assert.deepEqual(options.map(x=>x[0]),['en','fa']);assert.equal(typeof callback,'function');return callback;
+}
+test('modern language change uses guarded update and rebuilds translated definitions',async()=>{
+ supportsModernSettings=true;let saves=0,updates=0;const rocky={settings:normalizeSettings(null),async applySettings(){saves++;}};
+ const tab=new RockySettingTab({},rocky);tab.update=()=>{updates++;};tab.renderLegacy=()=>assert.fail('Unexpected legacy render');
+ await captureLanguageChange(tab,true)('fa');assert.equal(saves,1);assert.equal(updates,1);assert.equal(rocky.settings.language,'fa');assert.ok(tab.getSettingDefinitions().some(r=>r.name==='زبان'));
+});
+test('legacy language change preserves fallback without calling unavailable API',async()=>{
+ supportsModernSettings=false;try{let renders=0,saves=0;const rocky={settings:normalizeSettings(null),async applySettings(){saves++;}};
+ const tab=new RockySettingTab({},rocky);tab.update=()=>assert.fail('Modern API called on old host');tab.renderLegacy=()=>{renders++;};
+ await captureLanguageChange(tab,false)('fa');assert.equal(renders,1);assert.equal(saves,1);assert.equal(rocky.settings.language,'fa');
+ // Even if a modern row is invoked unexpectedly on a legacy host, it is safe.
+ rocky.settings.language='en';await captureLanguageChange(tab,true)('fa');assert.equal(renders,2);assert.equal(saves,2);
+ }finally{supportsModernSettings=true;}
+});
+test('legacy sliders use createSpan and persist updated values',async()=>{
+ const rocky={settings:normalizeSettings(null),async applySettings(){}};const tab=new RockySettingTab({},rocky);
+ const row=tab.rows(false).find(r=>r.name===translate('en','size'));assert.ok(row);let cb;let valueEl;const slider={setLimits(){return this;},setValue(){return this;},onChange(fn){cb=fn;return this;}};
+ row.render({settingEl:{},controlEl:{createSpan(opts){assert.equal(opts.cls,'rocky-slider-value');valueEl={textContent:opts.text};return valueEl;}},addSlider(fn){fn(slider);}});
+ assert.equal(valueEl.textContent,'144');await cb(192);assert.equal(valueEl.textContent,'192');assert.equal(rocky.settings.size,192);
+});
+test('reported DOM helper patterns are absent and the modern API call is guarded',()=>{
+ const main=fs.readFileSync(path.join(__dirname,'../main.ts'),'utf8');const settings=fs.readFileSync(path.join(__dirname,'../settings.ts'),'utf8');
+ assert.doesNotMatch(main+settings,/\.createElement\s*\(|\.createEl\s*\(\s*['"](?:div|span)['"]/);
+ assert.equal((main.match(/\.createDiv\(/g)||[]).length,4);assert.match(settings,/controlEl\.createSpan\(/);
+ assert.match(settings,/if\s*\(requireApiVersion\('1\.13\.0'\)\)\s*\{\s*this\.update\(\);/);
+});
+test('embedded assets match all original files and return independent binary buffers',async()=>{
+ const {embeddedAssets}=require('../.offline-build/embedded-assets.js');
+ assert.equal(await embeddedAssets.read('animations/sprites.json'),fs.readFileSync(path.join(__dirname,'../assets/animations/sprites.json'),'utf8'));
+ let count=0;for(const folder of ['animations','sounds']){for(const file of fs.readdirSync(path.join(__dirname,'../assets',folder))){if(!/\.(png|wav)$/.test(file))continue;const asset=folder+'/'+file;const a=await embeddedAssets.readBinary(asset),b=await embeddedAssets.readBinary(asset);assert.notEqual(a,b);assert.deepEqual(Buffer.from(a),fs.readFileSync(path.join(__dirname,'../assets',asset)));count++;}}
+ assert.equal(count,21);await assert.rejects(embeddedAssets.readBinary('missing.wav'));
 });

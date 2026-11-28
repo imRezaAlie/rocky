@@ -3,10 +3,13 @@
  */
 interface HTMLElement {
     empty():void;
+    createDiv(options?:{text?:string;cls?:string;attr?:Record<string,string>}):HTMLDivElement;
+    createSpan(options?:{text?:string;cls?:string;attr?:Record<string,string>}):HTMLSpanElement;
     setCssStyles(styles:Partial<CSSStyleDeclaration>):void;
     createEl<K extends keyof HTMLElementTagNameMap>(tag:K, options?:{text?:string;cls?:string;attr?:Record<string,string>}):HTMLElementTagNameMap[K];
 }
 declare module 'obsidian' {
+  export function requireApiVersion(version:string):boolean;
   export interface EventRef{}
   export class TAbstractFile {path:string;}
   export class TFile extends TAbstractFile {extension:string;}

@@ -1,144 +1,180 @@
 
-> rocky-assistant@1.1.1 test
+> rocky-assistant@1.1.4 test
 > npm run build:offline && node --test tests/*.test.cjs
 
 
-> rocky-assistant@1.1.1 build:offline
+> rocky-assistant@1.1.4 prebuild:offline
+> node scripts/embed-assets.cjs
+
+Embedded 21 binary assets.
+Sprite manifest embedded successfully.
+
+> rocky-assistant@1.1.4 build:offline
 > tsc -p tsconfig.offline.json && node scripts/bundle-offline.cjs
 
 TAP version 13
 # Subtest: all fourteen states have policies and idle is initial
 ok 1 - all fourteen states have policies and idle is initial
   ---
-  duration_ms: 1.341771
+  duration_ms: 0.9573
   type: 'test'
   ...
 # Subtest: high-priority celebration interrupts writing and blocks routine events
 ok 2 - high-priority celebration interrupts writing and blocks routine events
   ---
-  duration_ms: 0.207234
+  duration_ms: 0.192271
   type: 'test'
   ...
 # Subtest: same state extends the deadline; manual force overrides priority
 ok 3 - same state extends the deadline; manual force overrides priority
   ---
-  duration_ms: 0.104609
+  duration_ms: 0.134033
   type: 'test'
   ...
 # Subtest: sleep wakes and goodbye is terminal unless manually overridden
 ok 4 - sleep wakes and goodbye is terminal unless manually overridden
   ---
-  duration_ms: 0.114384
+  duration_ms: 0.105831
   type: 'test'
   ...
 # Subtest: one task changed to checked (including uppercase and Persian)
 ok 5 - one task changed to checked (including uppercase and Persian)
   ---
-  duration_ms: 0.630425
+  duration_ms: 0.589773
   type: 'test'
   ...
 # Subtest: adding an already checked task, deleting, or unchecking is not completion
 ok 6 - adding an already checked task, deleting, or unchecking is not completion
   ---
-  duration_ms: 0.288818
+  duration_ms: 0.232572
   type: 'test'
   ...
 # Subtest: duplicate task titles are counted by multiset, not falsely celebrated
 ok 7 - duplicate task titles are counted by multiset, not falsely celebrated
   ---
-  duration_ms: 0.144458
+  duration_ms: 0.143888
   type: 'test'
   ...
 # Subtest: fenced code and frontmatter are excluded; ordered and quoted tasks work
 ok 8 - fenced code and frontmatter are excluded; ordered and quoted tasks work
   ---
-  duration_ms: 0.21757
+  duration_ms: 0.168735
   type: 'test'
   ...
 # Subtest: settings clamp invalid values and preserve valid values
 ok 9 - settings clamp invalid values and preserve valid values
   ---
-  duration_ms: 0.984741
+  duration_ms: 0.843617
   type: 'test'
   ...
 # Subtest: offline help resolves Persian, English and unknown questions
 ok 10 - offline help resolves Persian, English and unknown questions
   ---
-  duration_ms: 1.055247
+  duration_ms: 1.574273
   type: 'test'
   ...
 # Subtest: release bundle exports an Obsidian Plugin subclass
 ok 11 - release bundle exports an Obsidian Plugin subclass
   ---
-  duration_ms: 3.000556
+  duration_ms: 4.913139
   type: 'test'
   ...
 # Subtest: all sprite sheets are RGBA PNGs of declared dimensions
 ok 12 - all sprite sheets are RGBA PNGs of declared dimensions
   ---
-  duration_ms: 1.256111
+  duration_ms: 0.865611
   type: 'test'
   ...
 # Subtest: event manager responds to real event contracts in mock host and avoids double celebrations
 ok 13 - event manager responds to real event contracts in mock host and avoids double celebrations
   ---
-  duration_ms: 7.869913
+  duration_ms: 6.474984
   type: 'test'
   ...
 # Subtest: animation controller runs frames, expires, pauses, exits and cleans up
 ok 14 - animation controller runs frames, expires, pauses, exits and cleans up
   ---
-  duration_ms: 3.531215
+  duration_ms: 4.51104
   type: 'test'
   ...
 # Subtest: locale packs have identical complete UI, message, state and intent keys
 ok 15 - locale packs have identical complete UI, message, state and intent keys
   ---
-  duration_ms: 0.582531
+  duration_ms: 0.498454
   type: 'test'
   ...
 # Subtest: old settings migrate and sound volume is bounded
 ok 16 - old settings migrate and sound volume is bounded
   ---
-  duration_ms: 0.177939
+  duration_ms: 0.169657
   type: 'test'
   ...
 # Subtest: animation assets have 24–32 frames with valid idle/sleep timing and one-shot policies
 ok 17 - animation assets have 24–32 frames with valid idle/sleep timing and one-shot policies
   ---
-  duration_ms: 0.248426
+  duration_ms: 0.235146
   type: 'test'
   ...
 # Subtest: all dog effects are non-empty short PCM WAV files and state mappings exist
 ok 18 - all dog effects are non-empty short PCM WAV files and state mappings exist
   ---
-  duration_ms: 0.637065
+  duration_ms: 0.499186
   type: 'test'
   ...
 # Subtest: sound is local, cached, respects mute/volume, and stops on dispose
 ok 19 - sound is local, cached, respects mute/volume, and stops on dispose
   ---
-  duration_ms: 0.697055
+  duration_ms: 0.690175
   type: 'test'
   ...
 # Subtest: English is the default and fallback; explicit Persian is preserved
 ok 20 - English is the default and fallback; explicit Persian is preserved
   ---
-  duration_ms: 0.162376
+  duration_ms: 0.08594
   type: 'test'
   ...
 # Subtest: stable bilingual language commands save only language changes in existing settings
 ok 21 - stable bilingual language commands save only language changes in existing settings
   ---
-  duration_ms: 0.813622
+  duration_ms: 0.694141
   type: 'test'
   ...
-1..21
-# tests 21
+# Subtest: modern language change uses guarded update and rebuilds translated definitions
+ok 22 - modern language change uses guarded update and rebuilds translated definitions
+  ---
+  duration_ms: 0.520628
+  type: 'test'
+  ...
+# Subtest: legacy language change preserves fallback without calling unavailable API
+ok 23 - legacy language change preserves fallback without calling unavailable API
+  ---
+  duration_ms: 0.205552
+  type: 'test'
+  ...
+# Subtest: legacy sliders use createSpan and persist updated values
+ok 24 - legacy sliders use createSpan and persist updated values
+  ---
+  duration_ms: 0.237971
+  type: 'test'
+  ...
+# Subtest: reported DOM helper patterns are absent and the modern API call is guarded
+ok 25 - reported DOM helper patterns are absent and the modern API call is guarded
+  ---
+  duration_ms: 0.313645
+  type: 'test'
+  ...
+# Subtest: embedded assets match all original files and return independent binary buffers
+ok 26 - embedded assets match all original files and return independent binary buffers
+  ---
+  duration_ms: 7.481026
+  type: 'test'
+  ...
+1..26
+# tests 26
 # suites 0
-# pass 21
+# pass 26
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 98.014527
+# duration_ms 84.546456

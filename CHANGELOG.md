@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.4
+
+### Fixed
+- Guarded the modern settings refresh API with `requireApiVersion('1.13.0')` at the call site, preserving the minimum supported Obsidian version of 1.5.0 and the legacy settings fallback.
+- Replaced generic `createEl('div')` calls with `createDiv()` and the legacy slider value element with `createSpan()`, addressing all five reported DOM-helper warnings.
+- Updated offline API declarations and version metadata.
+
+### Testing
+- Added five regression tests for guarded language refresh, legacy settings, slider rendering, DOM helper usage, and embedded asset integrity.
+- All 26 offline tests passed. Production CI and official Community Plugins review remain pending.
+
 ## 1.1.3
 
 ### Fixed
