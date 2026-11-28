@@ -13,7 +13,7 @@ Rather than adding another chatbot to your vault, Rocky brings a small, expressi
 ![Offline](https://img.shields.io/badge/runtime-offline-2D8659)
 
 <p align="center">
-  <img src="animation-preview.gif" alt="Preview of Rocky's animated pixel-art expressions and activities" width="560" />
+  <img src="animation-preview.gif" alt="Preview of Rocky's animated pixel-art expressions and activities" width="280" />
 </p>
 
 > **Project status:** Early release (v1.1.1). Automated tests pass, but end-to-end testing in the Obsidian desktop and mobile apps is still pending. The minimum application version in the manifest is a compatibility target, not a verified support guarantee. Manual installation is currently required.
