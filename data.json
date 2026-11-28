@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "size": 144,
+  "speed": 1,
+  "frequency": 100,
+  "sound": false,
+  "volume": 40,
+  "language": "en",
+  "position": {
+    "x": 0.1836797293277811,
+    "y": 0.9711875
+  },
+  "idleMinutes": 5,
+  "reminderMinutes": 0,
+  "typing": true,
+  "bubbles": true,
+  "autoReact": true,
+  "reducedMotion": false
+}

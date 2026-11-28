@@ -1,0 +1,168 @@
+{
+  "idle": {
+    "file": "idle.png",
+    "frames": 32,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "frameMs": [
+      550,
+      100,
+      100,
+      100,
+      100,
+      550,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      550,
+      100,
+      100,
+      100,
+      100,
+      550,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      550,
+      100,
+      100
+    ]
+  },
+  "greeting": {
+    "file": "greeting.png",
+    "frames": 24,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "thinking": {
+    "file": "thinking.png",
+    "frames": 28,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "reading": {
+    "file": "reading.png",
+    "frames": 28,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "writing": {
+    "file": "writing.png",
+    "frames": 24,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "searching": {
+    "file": "searching.png",
+    "frames": 28,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "happy": {
+    "file": "happy.png",
+    "frames": 24,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14
+  },
+  "celebrating": {
+    "file": "celebrating.png",
+    "frames": 32,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16
+  },
+  "confused": {
+    "file": "confused.png",
+    "frames": 24,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "sad": {
+    "file": "sad.png",
+    "frames": 28,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10
+  },
+  "sleeping": {
+    "file": "sleeping.png",
+    "frames": 32,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 8,
+    "frameMs": [
+      380,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      380,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      380,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      380,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125,
+      125
+    ]
+  },
+  "reminder": {
+    "file": "reminder.png",
+    "frames": 24,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "error": {
+    "file": "error.png",
+    "frames": 24,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  },
+  "goodbye": {
+    "file": "goodbye.png",
+    "frames": 32,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 12
+  }
+}
